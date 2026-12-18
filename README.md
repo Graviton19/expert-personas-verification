@@ -66,6 +66,6 @@ The code in this repository is MIT-licensed (see `LICENSE`). Three kinds of file
   author = {Aalekh Bukhariya},
   title  = {Expert Personas Reduce Verification Without Raising Confidence},
   year   = {2026},
-  note   = {Code: https://github.com/GITHUB_OWNER/expert-personas-verification}
+  note   = {Code: https://github.com/Graviton19/expert-personas-verification}
 }
 ```
