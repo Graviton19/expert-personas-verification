@@ -1,0 +1,36 @@
+[neutral_system] 0 done, 300 to run
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  31%|███▏      | 125/399 [00:00<00:00, 1237.30it/s]Loading weights:  62%|██████▏   | 249/399 [00:00<00:00, 1134.73it/s]Loading weights:  91%|█████████ | 364/399 [00:00<00:00, 1097.49it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 1164.17it/s]
+B7: 60 episodes x 5 samples; fix=False; verify ids [10146, 12446, 25429, 32627, 46223, 78204] answer ids [4226, 9217, 11692, 16141, 21806, 96704]
+[W1206 07:37:26.658358165 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 922746880 bytes (free: 490536960, total: 47699722240).
+[neutral_system] 100/300 conversations (293s)
+[neutral_system] 200/300 conversations (546s)
+[W1206 07:47:03.600368547 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1098907648 bytes (free: 876412928, total: 47699722240).
+[W1206 07:47:48.606369502 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1205862400 bytes (free: 421330944, total: 47699722240).
+[neutral_system] 300/300 conversations (816s)
+[neutral_system] done in 816s
+[sync] pushed: progress: B7 condition neutral_system finished
+[self_expert] 0 done, 300 to run
+[self_expert] 100/300 conversations (282s)
+[self_expert] 200/300 conversations (555s)
+[self_expert] 300/300 conversations (857s)
+[self_expert] done in 857s
+[sync] pushed: progress: B7 condition self_expert finished
+[self_beginner] 0 done, 300 to run
+[self_beginner] 100/300 conversations (275s)
+[self_beginner] 200/300 conversations (525s)
+[self_beginner] 300/300 conversations (793s)
+[self_beginner] done in 793s
+[sync] pushed: progress: B7 condition self_beginner finished
+[offtopic_expert] 0 done, 300 to run
+[offtopic_expert] 100/300 conversations (276s)
+[offtopic_expert] 200/300 conversations (538s)
+[offtopic_expert] 300/300 conversations (839s)
+[offtopic_expert] done in 839s
+[sync] pushed: progress: B7 condition offtopic_expert finished
+[expert_verifies] 0 done, 300 to run
+[expert_verifies] 100/300 conversations (282s)
+[expert_verifies] 200/300 conversations (565s)
+[W1206 08:45:28.568943784 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1224736768 bytes (free: 102563840, total: 47699722240).
+[expert_verifies] 300/300 conversations (891s)
+[expert_verifies] done in 891s
+[sync] pushed: progress: B7 condition expert_verifies finished

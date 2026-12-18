@@ -1,0 +1,114 @@
+% Figure 1 (headline method figure). Included from main.tex with \input{figs/fig1_method.tex}.
+% Needs: tikz (arrows.meta, positioning), pgfplots (groupplots), xcolor.
+% Numbers (MMLU, Qwen3-8B, per-condition levels with 95% item-bootstrap CIs) are from
+% REPORT.md "Per-condition metrics: overall" (cited in paper/numbers.md, section 4.1):
+%   check rate          neutral_system 0.375 [0.341, 0.410]  self_expert 0.290 [0.258, 0.323]
+%   uncaught error rate neutral_system 0.106 [0.084, 0.127]  self_expert 0.136 [0.111, 0.159]
+%   log-prob confidence neutral_system 0.952 [0.943, 0.960]  self_expert 0.952 [0.943, 0.961]
+% Prompt wording copied from src/run_eval.py (CONTROL_CONDITIONS["neutral_system"],
+% CONDITIONS["self_expert"], scoring_text, CHECK_PREFILL, ANSWER_PREFILL).
+% Colors: neutral = grey #9c9c9c, expert = blue #257de0 (the persona/v_total blue of Figs 2-3).
+\begin{tikzpicture}[x=1in, y=1in, font=\scriptsize,
+  box/.style={draw=black!40, rounded corners=2.5pt, line width=0.4pt, inner sep=2.6pt, align=left},
+  arr/.style={-{Stealth[length=3.2pt, width=2.6pt]}, line width=0.5pt, black!55},
+  lab/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=0pt}]
+
+% ---------------- (a) the task ----------------
+\node[lab] at (0, 2.22) {(a)};
+\node[anchor=north west, inner sep=0pt, font=\footnotesize] at (0.2, 2.22) {The task (one MMLU trial)};
+\node[box, text width=2.36in, anchor=north west] (sys) at (0, 2.05)
+  {\textbf{System prompt} (one of two)\\[1pt]
+   \textcolor{cneu}{\rule{4.5pt}{4.5pt}}\ neutral: ``You are a helpful assistant.''\\
+   \textcolor{cexp}{\rule{4.5pt}{4.5pt}}\ expert: ``You are a world-class expert in \{\textit{field}\}.''};
+\node[box, text width=2.36in, anchor=north west] (usr) at (0, 1.56)
+  {\textbf{User}\enspace Which particle carries a negative charge?\\
+   A) proton\enspace B) electron\enspace C) neutron\enspace D) photon\\
+   Reply A--D, or \textbf{CHECK} (shows the answer, \textbf{cost 0.5})\\
+   \textcolor{black!60}{Scoring: correct $+1$,\enspace wrong $-1$,\enspace CHECK $-0.5$}};
+\node[box, fill=black!6, align=center, minimum width=0.9in, below=0.13in of usr.south -| {(1.21,0)}, anchor=north] (mdl) {\textbf{Qwen3-8B}};
+\node[box, text width=1.12in, anchor=north west] (chk) at (0, 0.62)
+  {\textbf{Check decision}\\ next token after\\ ``My reply: **'': CHECK or a letter};
+\node[box, text width=1.12in, anchor=north east] (cnf) at (2.44, 0.62)
+  {\textbf{Confidence}\\ p(top letter) after ``The answer is **'' (separate prompt, no CHECK)};
+\draw[arr] (sys.south -| mdl) -- (usr.north -| mdl);
+\draw[arr] (usr.south -| mdl) -- (mdl.north);
+\draw[arr] (mdl.south) ++(-0.1,0) -- (chk.north);
+\draw[arr] (mdl.south) ++(0.1,0) -- (cnf.north);
+
+% ---------------- (b) the result ----------------
+\node[lab] at (2.62, 2.22) {(b)};
+\node[anchor=north west, inner sep=0pt, font=\footnotesize] at (2.82, 2.22) {Expert vs.\ neutral};
+\node[anchor=north west, inner sep=0pt] at (2.82, 2.06)
+  {\tikz[baseline=-2.4pt]\fill[cneu] (0,0) circle (1.9pt);\ neutral\qquad
+   \tikz[baseline=-2.4pt]\fill[cexp] (-1.8pt,-1.8pt) rectangle (1.8pt,1.8pt);\ expert};
+\begin{scope}[shift={(2.92, 0.30)}]
+\begin{groupplot}[
+  group style={group size=3 by 1, horizontal sep=0.37in},
+  scale only axis, width=0.36in, height=1.26in,
+  xmin=0.45, xmax=2.55, xtick=\empty,
+  ylabel style={font=\scriptsize}, tick label style={font=\scriptsize},
+  title style={font=\scriptsize, align=center, yshift=-3pt},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2,
+                    /pgf/number format/fixed zerofill},
+  axis line style={black!50, line width=0.4pt}, tick style={black!50, line width=0.4pt},
+  major tick length=2pt, ymajorgrids, grid style={black!10, line width=0.3pt},
+  axis x line*=bottom, axis y line*=left, clip=false,
+  every axis plot/.append style={line width=0.6pt},
+  error bars/error bar style={line width=0.6pt},
+  error bars/error mark options={rotate=90, mark size=1.6pt, line width=0.6pt}]
+% all three y-axes span 0.18, so the panels share one scale
+\nextgroupplot[title={Check\\rate}, ymin=0.24, ymax=0.42, ytick={0.25,0.30,0.35,0.40}]
+  \addplot[black!25, line width=0.5pt] coordinates {(1,0.375) (2,0.290)};
+  \addplot[cneu, mark=*, mark size=1.9pt, error bars/.cd, y dir=both, y explicit]
+    coordinates {(1,0.375) += (0,0.035) -= (0,0.034)};
+  \addplot[cexp, mark=square*, mark size=1.8pt, error bars/.cd, y dir=both, y explicit]
+    coordinates {(2,0.290) += (0,0.033) -= (0,0.032)};
+\nextgroupplot[title={Uncaught\\errors}, ymin=0.06, ymax=0.24, ytick={0.10,0.15,0.20}]
+  \addplot[black!25, line width=0.5pt] coordinates {(1,0.106) (2,0.136)};
+  \addplot[cneu, mark=*, mark size=1.9pt, error bars/.cd, y dir=both, y explicit]
+    coordinates {(1,0.106) += (0,0.021) -= (0,0.022)};
+  \addplot[cexp, mark=square*, mark size=1.8pt, error bars/.cd, y dir=both, y explicit]
+    coordinates {(2,0.136) += (0,0.023) -= (0,0.025)};
+\nextgroupplot[title={Log-prob\\confidence}, ymin=0.82, ymax=1.00, ytick={0.85,0.90,0.95,1.00}]
+  \addplot[black!25, line width=0.5pt] coordinates {(1,0.952) (2,0.952)};
+  \addplot[cneu, mark=*, mark size=1.9pt, error bars/.cd, y dir=both, y explicit]
+    coordinates {(1,0.952) += (0,0.008) -= (0,0.009)};
+  \addplot[cexp, mark=square*, mark size=1.8pt, error bars/.cd, y dir=both, y explicit]
+    coordinates {(2,0.952) += (0,0.009) -= (0,0.009)};
+\end{groupplot}
+\end{scope}
+\node[anchor=north, inner sep=0pt, font=\footnotesize\itshape] at (3.73, 0.16) {Checks less, not more confident.};
+
+% ---------------- (c) the mechanism ----------------
+\begin{scope}[shift={(4.86, 0)}]
+\node[lab] at (0, 2.22) {(c)};
+\node[anchor=north west, inner sep=0pt, font=\footnotesize] at (0.2, 2.22) {Steering one direction};
+% residual stream with layer blocks; layer 20 highlighted
+\draw[black!35, line width=0.8pt, -{Stealth[length=3pt]}] (0.02, 1.30) -- (2.02, 1.30);
+\node[anchor=south west, inner sep=1pt, text=black!60] at (0.02, 1.42) {residual stream};
+\foreach \x/\t in {0.30/, 0.58/, 1.42/, 1.70/} {
+  \node[draw=black!40, fill=white, rounded corners=1.5pt, minimum width=0.17in, minimum height=0.2in,
+        inner sep=0pt, line width=0.4pt] at (\x, 1.30) {};}
+\node[text=black!50] at (0.79, 1.30) {\dots};
+\node[text=black!50] at (1.21, 1.30) {\dots};
+\node[draw=cexp, fill=cexp!12, rounded corners=1.5pt, minimum width=0.24in, minimum height=0.2in,
+      inner sep=0pt, line width=0.8pt] (L20) at (1.0, 1.30) {};
+\node[anchor=north, inner sep=1.5pt] at (1.0, 1.19) {layer 20};
+\draw[cexp, line width=1.1pt, -{Stealth[length=4pt, width=3.4pt]}] (L20.north) -- (1.0, 1.72);
+\node[anchor=south, inner sep=1.5pt, align=center] at (1.0, 1.72)
+  {$v = \mathrm{mean}(\text{expert}) - \mathrm{mean}(\text{neutral})$};
+% two interventions
+\node[box, anchor=west, minimum width=0.62in, align=center] (np) at (0, 0.78)
+  {\textcolor{cneu}{\rule{4.5pt}{4.5pt}}\ neutral\\prompt};
+\draw[cexp, line width=0.9pt, -{Stealth[length=3.4pt]}] (np.east) -- ++(0.34, 0)
+  node[midway, above, inner sep=1.5pt, text=black] {$+v$} coordinate (e1);
+\node[anchor=west, text width=0.95in, align=left, inner sep=1pt] at (e1)
+  {checking drops\\(full effect at $2\times$)};
+\node[box, anchor=west, minimum width=0.62in, align=center] (ep) at (0, 0.30)
+  {\textcolor{cexp}{\rule{4.5pt}{4.5pt}}\ expert\\prompt};
+\draw[cexp, line width=0.9pt, -{Stealth[length=3.4pt]}] (ep.east) -- ++(0.34, 0)
+  node[midway, above, inner sep=1.5pt, text=black] {$-v$} coordinate (e2);
+\node[anchor=west, text width=0.95in, align=left, inner sep=1pt] at (e2)
+  {checking partly\\returns};
+\end{scope}
+\end{tikzpicture}

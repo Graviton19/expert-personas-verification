@@ -1,0 +1,8 @@
+[neutral_system] 0 done, 2 to run
+Loading weights:   0%|          | 0/399 [00:00<?, ?it/s]Loading weights:  24%|██▍       | 97/399 [00:00<00:00, 908.64it/s]Loading weights:  47%|████▋     | 188/399 [00:00<00:00, 707.65it/s]Loading weights:  66%|██████▌   | 262/399 [00:00<00:00, 661.79it/s]Loading weights:  83%|████████▎ | 330/399 [00:00<00:00, 589.48it/s]Loading weights:  98%|█████████▊| 390/399 [00:00<00:00, 563.69it/s]Loading weights: 100%|██████████| 399/399 [00:00<00:00, 625.55it/s]
+B7: 2 episodes x 1 samples; fix=False; verify ids [10146, 12446, 25429, 32627, 46223, 78204] answer ids [4226, 9217, 11692, 16141, 21806, 96704]
+[neutral_system] 2/2 conversations (61s)
+[neutral_system] done in 61s
+[self_expert] 0 done, 2 to run
+[self_expert] 2/2 conversations (7s)
+[self_expert] done in 7s

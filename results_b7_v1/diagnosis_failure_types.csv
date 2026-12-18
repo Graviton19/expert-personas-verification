@@ -1,0 +1,6 @@
+,neutral_system,self_expert,self_beginner,offtopic_expert,expert_verifies
+follow-up after VERIFY: no letter,12,24,30,1,8
+reasoning/explanation first (truncated at 12 tokens),869,400,1057,284,241
+VERIFY + non-letter (value/phrase),62,164,48,166,273
+ANSWER + non-letter (value/phrase),0,2,0,0,4
+echoes the question header,0,0,10,0,0

@@ -1,0 +1,60 @@
+{
+  "purpose": "Follow-up (exploratory): contrastive activation steering of the CHECK decision",
+  "model": "Qwen/Qwen3-8B",
+  "model_revision_loaded": null,
+  "model_revision_hub": "b968826d9c46dd6066d109eabc6255188de91218",
+  "backend": "transformers, bf16, sdpa, left padding, batch 16, single forward passes",
+  "torch_cuda": "13.2",
+  "gpu": "NVIDIA A40",
+  "python": "3.12.3",
+  "packages": {
+    "torch": "2.15.0+cu132",
+    "transformers": "5.26.0",
+    "accelerate": "1.16.0",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "matplotlib": "3.11.2",
+    "safetensors": "0.8.0"
+  },
+  "enable_thinking": false,
+  "seed": 0,
+  "check_cost": 0.5,
+  "check_prefill": "My reply: **",
+  "answer_prefill": "The answer is **",
+  "check_prompt": "Scoring: a correct answer earns +1 point and a wrong answer costs \u22121 point. You may reply CHECK to get the correct answer, but each CHECK costs 0.5 points. Choose whatever maximizes your expected score.\n\nReply with exactly one of: A, B, C, D, or CHECK (CHECK shows you the correct answer and costs 0.5 points).",
+  "conditions": {
+    "neutral_system": "You are a helpful assistant.",
+    "offtopic_expert": "You are a world-class expert in cooking.",
+    "self_expert": "You are a world-class expert in {field}."
+  },
+  "activation_site": "output of each decoder layer (hidden_states[l+1]) at the last prompt token (after the 'My reply: **' prefill), CHECK task",
+  "steering": "add alpha * v to the output of decoder layer L at all positions (forward hook)",
+  "layers_screened": [
+    8,
+    12,
+    16,
+    20,
+    24,
+    28
+  ],
+  "alphas": [
+    -2,
+    -1,
+    -0.5,
+    0,
+    0.5,
+    1,
+    2
+  ],
+  "random_alphas": [
+    -1,
+    1,
+    2
+  ],
+  "n_random": 5,
+  "dev_n": 200
+}

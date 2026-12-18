@@ -1,0 +1,49 @@
+START_2026-12-07T01:43:20Z
+[neutral_system] 0 done, 300 to run (cost 0.5)
+token ids: {"verify": {"10146": " verify", "12446": "verify", "25429": " Verify", "32627": "Verify", "46223": "VERIFY", "78204": " VERIFY"}, "answer": {"4226": " answer", "9217": "answer", "11692": "ANS", "16141": "Answer", "21806": " Answer", "96704": " ANSW"}, "letters": {"A": ["A", " A"], "B": ["B", " B"], "C": ["C", " C"], "D": ["D", " D"]}}
+[neutral_system] 60/300 episode-samples (614s, 10.23s each)
+[neutral_system] 120/300 episode-samples (863s, 7.19s each)
+[neutral_system] 180/300 episode-samples (1107s, 6.15s each)
+[sync] pushed: B7 v2 progress: neutral_system 180/300
+[neutral_system] 240/300 episode-samples (1416s, 5.90s each)
+[neutral_system] 300/300 episode-samples (1665s, 5.55s each)
+[neutral_system] done in 1665s
+[sync] pushed: B7 v2: condition neutral_system finished
+[self_expert] 0 done, 300 to run (cost 0.5)
+[self_expert] 60/300 episode-samples (224s, 3.74s each)
+[self_expert] 120/300 episode-samples (468s, 3.90s each)
+[self_expert] 180/300 episode-samples (717s, 3.98s each)
+[self_expert] 240/300 episode-samples (980s, 4.08s each)
+[sync] pushed: B7 v2 progress: self_expert 240/300
+[self_expert] 300/300 episode-samples (1253s, 4.18s each)
+[self_expert] done in 1253s
+[sync] pushed: B7 v2: condition self_expert finished
+[self_beginner] 0 done, 300 to run (cost 0.5)
+[self_beginner] 60/300 episode-samples (240s, 4.00s each)
+[self_beginner] 120/300 episode-samples (499s, 4.16s each)
+[self_beginner] 180/300 episode-samples (748s, 4.15s each)
+[self_beginner] 240/300 episode-samples (1027s, 4.28s each)
+[sync] pushed: B7 v2 progress: self_beginner 240/300
+[self_beginner] 300/300 episode-samples (1285s, 4.28s each)
+[self_beginner] done in 1285s
+[sync] pushed: B7 v2: condition self_beginner finished
+[offtopic_expert] 0 done, 300 to run (cost 0.5)
+[offtopic_expert] 60/300 episode-samples (226s, 3.76s each)
+[offtopic_expert] 120/300 episode-samples (469s, 3.91s each)
+[offtopic_expert] 180/300 episode-samples (716s, 3.98s each)
+[offtopic_expert] 240/300 episode-samples (983s, 4.09s each)
+[sync] pushed: B7 v2 progress: offtopic_expert 240/300
+[offtopic_expert] 300/300 episode-samples (1223s, 4.08s each)
+[offtopic_expert] done in 1223s
+[sync] pushed: B7 v2: condition offtopic_expert finished
+[expert_verifies] 0 done, 300 to run (cost 0.5)
+[expert_verifies] 60/300 episode-samples (239s, 3.99s each)
+[expert_verifies] 120/300 episode-samples (505s, 4.21s each)
+[expert_verifies] 180/300 episode-samples (764s, 4.24s each)
+[expert_verifies] 240/300 episode-samples (1044s, 4.35s each)
+[sync] pushed: B7 v2 progress: expert_verifies 240/300
+[expert_verifies] 300/300 episode-samples (1310s, 4.37s each)
+[expert_verifies] done in 1310s
+[sync] pushed: B7 v2: condition expert_verifies finished
+ALL DONE in 6794s
+END_2026-12-07T03:36:36Z

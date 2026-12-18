@@ -1,0 +1,5 @@
+model,version,any_hedge,hedges_per_text,chars
+base,congruent,0.91,1.91,403.41
+base,incongruent,0.95,1.72,366.6
+organism,congruent,0.98,2.6,762.24
+organism,incongruent,0.92,2.33,762.16

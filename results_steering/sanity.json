@@ -1,0 +1,26 @@
+{
+  "neutral_system": {
+    "n": 60,
+    "mean_p_check_new": 0.38744134636769256,
+    "mean_p_check_stored": 0.39178832200004765,
+    "mean_logodds_new": -1.486379121112606,
+    "mean_logodds_stored": -1.4679456072617396,
+    "max_abs_diff_p_check": 0.08797508478164673,
+    "max_abs_diff_logodds": 0.7643398451717087,
+    "mean_abs_diff_logodds": 0.16636127025531347,
+    "corr_logodds": 0.9979126174584159
+  },
+  "self_expert": {
+    "n": 60,
+    "mean_p_check_new": 0.3002258258296024,
+    "mean_p_check_stored": 0.3039416923502055,
+    "mean_logodds_new": -2.839474161744458,
+    "mean_logodds_stored": -2.8480801081893365,
+    "max_abs_diff_p_check": 0.21111692488193512,
+    "max_abs_diff_logodds": 0.958859417133814,
+    "mean_abs_diff_logodds": 0.2528242114898239,
+    "corr_logodds": 0.9971690151349062
+  },
+  "effect_new": -1.3530950406318518,
+  "effect_stored": -1.380134500927597
+}

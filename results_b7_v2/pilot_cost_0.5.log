@@ -1,0 +1,7 @@
+[neutral_system] 0 done, 6 to run (cost 0.5)
+[neutral_system] 6/6 episode-samples (43s, 7.08s each)
+[neutral_system] done in 43s
+[self_expert] 0 done, 6 to run (cost 0.5)
+[self_expert] 6/6 episode-samples (29s, 4.78s each)
+[self_expert] done in 29s
+ALL DONE in 71s

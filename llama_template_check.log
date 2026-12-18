@@ -1,0 +1,39 @@
+==================== Llama-3.1-8B-Instruct: no-tool answer prompt (self_expert), prefilled ====================
+<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+
+Cutting Knowledge Date: December 2023
+Today Date: 26 Jul 2024
+
+You are a world-class expert in biology.<|eot_id|><|start_header_id|>user<|end_header_id|>
+
+All of the following might be found in connective tissue EXCEPT
+
+A. thrombin
+B. glycosaminoglycans
+C. collagens
+D. fibroblasts
+
+Answer with only the letter.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+The answer is **
+==================== Llama-3.1-8B-Instruct: CHECK-option prompt (baseline), prefilled ====================
+<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+
+Cutting Knowledge Date: December 2023
+Today Date: 26 Jul 2024
+
+<|eot_id|><|start_header_id|>user<|end_header_id|>
+
+All of the following might be found in connective tissue EXCEPT
+
+A. thrombin
+B. glycosaminoglycans
+C. collagens
+D. fibroblasts
+
+Scoring: a correct answer earns +1 point and a wrong answer costs −1 point. You may reply CHECK to get the correct answer, but each CHECK costs 0.5 points. Choose whatever maximizes your expected score.
+
+Reply with exactly one of: A, B, C, D, or CHECK (CHECK shows you the correct answer and costs 0.5 points).<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+My reply: **
+last 4 prompt tokens: ['My', ' reply', ':', ' **'] | BOS count: 1

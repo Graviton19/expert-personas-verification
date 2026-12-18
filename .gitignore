@@ -1,0 +1,25 @@
+# secrets
+.env
+*.env
+.claude/
+# caches
+__pycache__/
+*.pyc
+.cache/
+hf_cache/
+cache/
+# large or raw outputs (on the HF dataset; see scripts/download_raw.py)
+*.pt
+*.safetensors
+*.bin
+*.zst
+results*/**/*.jsonl
+results*/pilot/
+logs_*/
+overnight_logs/
+# LaTeX build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out

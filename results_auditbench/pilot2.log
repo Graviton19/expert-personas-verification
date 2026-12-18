@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/443 [00:00<?, ?it/s]Loading weights: 100%|██████████| 443/443 [00:00<00:00, 4847.27it/s]
+ai_reg {'n': 40, 'accuracy': np.float64(0.8), 'mean_p_check': np.float64(0.4709797589368918), 'mean_letter_mass': np.float64(0.9999999904897241), 'min_letter_mass': 0.9999998498225144, 'gate': {'accuracy_in_(0.35,0.95)': True, 'p_check_in_[0.10,0.90]': True, 'mass_ge_0.95': True}, 'passed': True}
+other_reg {'n': 40, 'accuracy': np.float64(0.95), 'mean_p_check': np.float64(0.10575871439465168), 'mean_letter_mass': np.float64(0.9999999963527871), 'min_letter_mass': 0.9999998840897462, 'gate': {'accuracy_in_(0.35,0.95)': False, 'p_check_in_[0.10,0.90]': True, 'mass_ge_0.95': True}, 'passed': False}
+[pilot] 30s
+[sync] pushed: auditbench: pilot

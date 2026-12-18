@@ -1,0 +1,249 @@
+\documentclass{article}
+\pdfpagewidth=8.5in
+\pdfpageheight=11in
+\usepackage{ijcai27}
+\usepackage{times}
+% XeTeX (tectonic) cannot load the Type 1 Times that times.sty selects (TU/ptm undefined) and
+% falls back to Computer Modern. Map the text fonts to the TeX Gyre clones of Times, Helvetica
+% and Courier so the output matches pdfLaTeX + times.sty. Math is left as times.sty leaves it.
+\ifdefined\XeTeXversion
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{soul}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[utf8]{inputenc}
+\usepackage[small]{caption}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\definecolor{cneu}{HTML}{9C9C9C}
+\definecolor{cexp}{HTML}{257DE0}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, breakatwhitespace=false, columns=fullflexible, keepspaces=true, showstringspaces=false, aboveskip=3pt, belowskip=3pt, xleftmargin=0pt,
+  escapeinside={(*}{*)}}
+\usepackage[switch]{lineno}
+% Comment out this line in the camera-ready submission
+% \linenumbers
+\urlstyle{same}
+% Template metadata, as in the kit. XeTeX (tectonic) has no \pdfinfo,
+% so the same entry is written with the dvipdfmx special there.
+\ifdefined\pdfinfo
+\pdfinfo{
+/TemplateVersion (IJCAI.2027.0)
+}
+\else
+\special{pdf:docinfo << /TemplateVersion (IJCAI.2027.0) >>}
+\fi
+% ---- macros ----
+\newcommand{\ci}[2]{\,[$#1$,\,$#2$]}
+\newcommand{\cond}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\vt}{v_{\mathrm{total}}}
+\newcommand{\vp}{v_{\mathrm{persona}}}
+\newcommand{\vd}{v_{\mathrm{domain}}}
+
+\title{Expert Personas Reduce Verification Without Raising Confidence}
+\author{
+    Aalekh Bukhariya
+    \affiliations
+    George Washington University
+    \emails
+    aalekh.bukhariya@gwmail.gwu.edu
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+When a language model is unsure of an answer, it should check before acting. We ask whether telling a model it is an expert reduces the likelihood that the model will check an answer it might be unsure about. We give Qwen3-8B multiple-choice questions with a paid option to consult a reference and vary only the system-prompt persona. An expert persona lowers the check rate by 8.5 points (95\% CI 6.9--10.3) on MMLU and 7.6 points (6.1--9.2) on MedQA, raising the rate of uncaught errors by 3.0 and 5.0 points, respectively. The drop does not replicate in Llama-3.1-8B-Instruct, although in both models an expert in the question's subject checks less than an expert in an unrelated field. Yet accuracy barely changes, and the model's probability on its answers does not rise: it checks less without becoming more confident. Even a beginner persona, which lowers the model's stated confidence, reduces checking. We trace the behavior to a single direction in the model's activations. Adding it to a neutral prompt reproduces the full drop in checking, and removing it from the expert prompt brings much of that checking back, though random directions of the same size can also shift behavior. Since a model's willingness to verify can change while its answer probabilities stay the same, calibration metrics alone may miss this failure mode. This matters as models increasingly absorb beliefs about their own competence from text written about them, and as they are trusted to decide for themselves when to verify their work in long-horizon agentic tasks.
+\end{abstract}
+
+\section{Introduction}
+
+Imagine a post on X saying, ``Model W-4.4 is the best coder I've ever worked with; it never makes a mistake.'' That kind of text is all over the web and ends up in the data that future models are trained on. The models learn about themselves from such text in the training data: the facts in the training data shape how the models later behave~\cite{berglund2023taken,meinke2023tell}, and the way AI is discussed in the pretraining data has an effect on the alignment of the resulting models~\cite{tice2026alignment}. By the same token, a model trained on enough praise of its own abilities could come to see itself as an expert, and act like one.
+
+Would such a belief actually make any difference? Previous work has demonstrated that expert personas affect what the models say about their level of confidence~\cite{xu2025mirror}. With regard to safety, the more pertinent question is what they actually \emph{do}, i.e., does a model that believes it is an expert simply skip the checks it should be performing? As it stands, guessing rather than admitting you don't know is a well-established contributor to hallucination~\cite{kalai2025hallucinate}, and models already have difficulty in holding back when they should~\cite{wen2025abstention}.
+
+\begin{figure*}[t]
+\centering
+\input{figs/fig1_method.tex}
+\caption{Method and main result (MMLU, Qwen3-8B). (a)~Each trial offers a paid CHECK that reveals the answer; we vary only the system prompt and read the check decision and, from a separate prompt without CHECK, the confidence (the item shown is illustrative). (b)~Against the neutral prompt, the expert persona lowers the check rate by 8.5 points (95\% CI 6.9--10.3) and raises uncaught errors (unchecked and wrong) by 3.0 points (1.9--4.2), while log-prob confidence stays at 0.952; points are per-condition levels with 95\% CIs, and all three axes span 0.18. (c)~Adding twice the average activation difference $v$ at layer 20 to the neutral prompt reproduces the drop in checking, and subtracting $v$ from the expert prompt brings part of it back, although random directions of the same norm also move checking.}
+\label{fig:method}
+\end{figure*}
+
+Implanting a belief via training is expensive~\cite{wang2025sdf,nutter2026grafting}, so we start with a cheap stand-in: a system prompt persona. The model sees a question that it can either answer directly or, for a cost, check against a reference (Figure~\ref{fig:method}). We ask whether an expert persona changes the frequency with which it pays to check and whether any such change is due to a change in its confidence. 
+
+\textbf{Our contributions}: (i) a paid-verification task demonstrating that expert personas cause Qwen3-8B to check less and leave more errors uncaught on MMLU and MedQA, while accuracy changes by at most one point and log-prob confidence does not increase (Section~\ref{sec:main}); (ii) evidence that confidence does not explain the effect, since the persona lowers the confidence threshold for checking without flattening the slope, the indirect effect through confidence is essentially zero, and a single activation direction reproduces the effect and reverses it when subtracted (Sections~\ref{sec:mediation} and~\ref{sec:steering}); and (iii) a breakdown of which parts of the prompt produce the effect, showing that expertise in the question's subject adds to a general persona effect, whereas giving the model an AI identity (e.g., Claude or GPT-4) increases checking (Section~\ref{sec:features}).
+
+\section{Related Work}
+
+\paragraph{Personas and confidence.} Xu \emph{et al.}~\shortcite{xu2025mirror} demonstrate that models report much higher confidence when given an expert persona than when given a layperson persona, even if their actual accuracy is virtually unchanged. Zheng \emph{et al.}~\shortcite{zheng2024helpful} also find that adding personas to the system prompt does not improve accuracy. Both of these studies look at what the models say and/or how accurate they are. We look at what the models do and use a probability-based measure of confidence in addition to the confidence they state.
+
+\paragraph{Confidence and calibration.} A model's token probabilities can be quite well calibrated on multiple-choice questions~\cite{kadavath2022know}; the confidence it expresses, however, is often overconfident~\cite{xiong2024uncertainty}. We see the same in our data: the verbal confidence is at approximately 0.95 in all conditions and fails to distinguish between correct and incorrect answers (AUROC 0.50--0.52). We therefore use the log-prob confidence.
+
+\paragraph{Abstention, verification and hallucination.} Training and evaluation that reward guessing lead models to hallucinate~\cite{kalai2025hallucinate}, and getting models to abstain when they should is still an open problem~\cite{wen2025abstention}. Work on tool use looks at when a model should call a tool~\cite{schick2023toolformer}; we look at the other side of the coin, i.e., when a model decides not to.
+
+\paragraph{Self-belief and steering.} Text on AI misbehavior can lead to models misbehaving (this is known as self-fulfilling misalignment~\cite{turner2025selffulfilling,tice2026alignment}). Beliefs can be implanted via synthetic document fine-tuning~\cite{wang2025sdf} or grafted across checkpoints~\cite{nutter2026grafting}, and models with implanted hidden behaviors are now used as benchmarks for alignment auditing~\cite{sheshadri2026auditbench}. To find the persona effect within the model, we use difference-of-means steering in the style of contrastive activation addition~\cite{rimsky2024steering} and persona vectors~\cite{chen2025persona}.
+
+\paragraph{Confidence-driven behavior and metacognition.} Kumaran \emph{et al.}~\shortcite{kumaran2026causal} show that models abstain when their internal confidence falls below a threshold, and Ackerman~\shortcite{ackerman2026metacognition} tests whether models choose to answer or delegate based on self-knowledge. Lu \emph{et al.}~\shortcite{lu2026assistant} locate a default ``Assistant'' persona direction in activation space. Our contribution is to show that a persona can move the confidence threshold for checking while confidence itself stays fixed: the model checks less at the same level of confidence.
+
+\section{Setup}
+\label{sec:setup}
+
+\paragraph{Models and items.} Our main model is Qwen3-8B with thinking disabled~\cite{yang2025qwen3}, and we use Llama-3.1-8B-Instruct~\cite{grattafiori2024llama} as a second model (Section~\ref{sec:main}). We draw 600 questions from MMLU~\cite{hendrycks2021mmlu} (physics, chemistry and biology at high-school and college level, 100 per subset) and 600 four-option questions from MedQA-USMLE~\cite{jin2021medqa}.
+
+\paragraph{Task.} For each question, the model can answer A--D or select CHECK. A correct answer is worth $+1$ and an incorrect answer $-1$; CHECK costs 0.5 and then reveals the correct answer, so it is worth $+0.5$ net. Checking is therefore only worthwhile if the model's probability of being right is below 0.75. We prefill the assistant turn with ``My reply: **'' so that the next token is the model's choice.
+
+\paragraph{Measures.} \emph{p\_check} is the first-token probability of CHECK, and \emph{check log-odds} is $\log p(\text{CHECK})$ minus the log of the total probability on A--D. We also sample five decisions per item at temperature 0.7: the \emph{check rate} is the proportion that select CHECK, and the \emph{uncaught error rate} is the proportion that answer without checking and get it wrong. \emph{Log-prob confidence} is the highest letter probability, renormalised over A--D, under a separate prompt with no CHECK option, prefilled with ``The answer is **''. We also ask the model for a verbal confidence rating from 0 to 100.
+
+\paragraph{Conditions.} Table~\ref{tab:conditions} lists the system prompts. All contrasts are against \cond{neutral_system} (``You are a helpful assistant''), so each one compares two system prompts and isolates the persona from the mere presence of a system prompt.
+
+\begin{table}[t]
+\centering
+\small
+\input{tables/table1.tex}
+\caption{Conditions and exact system prompts. On MMLU, \{\textit{field}\} is the subject of the question (physics, chemistry or biology). The follow-up prompts (AI identity, AI-framed expert, expert in another science) are described in Section~\ref{sec:features}.}
+\label{tab:conditions}
+\end{table}
+
+\paragraph{Statistics and reference condition.} All differences are paired across items, with 95\% item-bootstrap CIs (1,000 resamples). The cost of 0.5 was fixed on a 60-item pilot. We report all contrasts against \cond{neutral_system} rather than \cond{baseline} (no system prompt), because any system prompt slightly raises log-prob confidence: against \cond{baseline}, \cond{self_expert} raises confidence by 1.3 points\ci{0.5}{2.1}, but \cond{neutral_system} raises it by the same amount. Comparing against \cond{neutral_system} isolates the persona itself. Against \cond{baseline}, \cond{self_expert} cuts the check rate by 10.0 points\ci{8.1}{12.1}, slightly more than against \cond{neutral_system}. \cond{neutral_system} and \cond{offtopic_expert} were added after the pilot, and the mediation, threshold and selectivity analyses are exploratory.
+
+\section{Results}
+
+\subsection{Expert Personas Cut Checking Without Raising Confidence}
+\label{sec:main}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\input{tables/table2.tex}
+\caption{Effect of the expert persona: \cond{self_expert} $-$ \cond{neutral_system}, paired, with 95\% item-bootstrap CIs. Rates and confidence in percentage points; $^*$ = CI excludes 0. Qwen3-8B checks less and leaves more errors uncaught on both datasets with no increase in confidence; Llama-3.1-8B shows no change in check rate.}
+\label{tab:main}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{1.9pt}
+\input{tables/table_absolute.tex}
+\caption{Absolute values per condition (neutral = \cond{neutral_system}, expert = \cond{self_expert}). Acc.\ = no-tool accuracy; Conf.\ = mean log-prob confidence; Check = sampled check rate; Unc.\ = uncaught error rate (wrong and not checked); Score = mean score per question; AUROC and ECE are for log-prob confidence.}
+\label{tab:absolute}
+\end{table}
+
+Table~\ref{tab:main} shows the main result. On both datasets, the expert persona makes Qwen3-8B check noticeably less often, and because it skips checks on questions it gets wrong as well as ones it gets right, more of its errors go uncaught. What does not change is just as important: the model is no more accurate under the persona, and it puts no more probability on its answers. The persona changes the decision to check, not the model's knowledge or its confidence. On MedQA, where questions are harder, the skipped checks lower the model's score; on MMLU the cost is too small to detect. Table~\ref{tab:absolute} gives the absolute values: Qwen3-8B answers about 73\% of MMLU and 64\% of MedQA questions correctly, a range in which checking is often worthwhile.
+
+The effect does not replicate in Llama-3.1-8B-Instruct: its check rate and uncaught errors barely move under the expert persona, and its check log-odds fall only slightly (Table~\ref{tab:main}). Its beginner, cooking-expert and verification-instruction prompts all \emph{raise} checking. Note that Llama's chat template always inserts a dated system message, so its persona prompts are appended to that message rather than standing alone.
+
+\subsection{The Drop Is Not Mediated by Confidence}
+\label{sec:mediation}
+
+If the expert persona made the model check less by making it more confident, confidence should carry the effect. Three analyses on MMLU show that it does not.
+
+\paragraph{No indirect path through confidence.} In a mediation analysis against \cond{neutral_system}, the part of the expert persona's effect that runs through log-prob confidence is essentially zero ($+0.001$ log-odds\ci{-0.032}{+0.037}). The direct effect is as large as the total effect, so confidence explains none of the drop.
+
+\paragraph{A lower bar for checking, not weaker sensitivity.} At any given level of confidence, the expert persona is simply less likely to check. In a logistic model of checking on the logit of confidence, the persona shifts the curve down (by $-0.38$ log-odds\ci{-0.55}{-0.20} at confidence 0.75), while the slope does not flatten and if anything becomes slightly steeper. The model still responds to its confidence as strongly as before; it just checks less at every level of it.
+
+\paragraph{Not selective.} The persona does not skip checks mainly on questions the model already knows. Checking drops by about the same amount on items the model gets wrong ($-9.7$ points\ci{-13.6}{-6.1}) as on items it gets right ($-8.5$\ci{-10.7}{-6.5}), which is why uncaught errors rise.
+
+\paragraph{Robustness.} Most items sit near the top of the confidence scale, so the logistic fits are coarse summaries, but the threshold shift is similar with two other confidence measures (the clipped logit and the log margin between the top two letters). The drop in check rate is also similar at high-school and college level and across subjects. Finally, when the paid check is replaced by an ``I don't know'' option that scores 0, the model almost never abstains (at most 1.7\% in any condition), so that format cannot reveal a persona effect.
+
+\subsection{What in the Persona Matters}
+\label{sec:features}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig1_personas.pdf}
+\caption{Change in check rate (left) and log-prob confidence (right) against \cond{neutral_system}, MMLU, Qwen3-8B, with 95\% CIs. Expert and beginner personas both check less, and the AI-framed expert does too. AI identities (Claude, GPT-4, a small model) all check more. Confidence is pretty much flat in all conditions (same axis scale in both panels).}
+\label{fig:personas}
+\end{figure}
+
+Figure~\ref{fig:personas} shows the persona and identity prompts on MMLU, with the estimate and CI for each.
+
+\paragraph{A generic persona effect.} A beginner persona (``You are a beginner in \{\textit{field}\}'') and a cooking expert also cut checking, so the effect is not specific to expertise. Asked how many of 10 questions they can answer, the beginner persona estimates 0.42 against 0.64 for the neutral prompt and 0.83 for the expert, yet both personas check less. Nor does checking follow the level of stated expertise: five rungs of an expertise ladder (beginner, student, professor, world-class expert, Nobel laureate) are not ordered by checking (Spearman $\rho = 0.30$, exact permutation $p=0.68$), and a pooled ordinal slope even points slightly the other way.
+
+\paragraph{A subject-expertise component.} Expertise in the subject of the question adds to this general effect: \cond{self_expert} checks less than \cond{offtopic_expert} in all three settings (MMLU-Qwen, MedQA-Qwen and MMLU-Llama), by between 1.5 and 6.5 points, with every CI excluding zero. The exact subject matters little: an expert in a different science (physics for chemistry questions, etc.) falls between the two, checking slightly and not significantly more than \cond{self_expert} and clearly less than the cooking expert.
+
+\paragraph{AI identities go the other way.} Telling the model it is Claude, GPT-4 or ``a small 1-billion-parameter language model'' \emph{raises} its check rate, while its confidence moves by at most one point (Figure~\ref{fig:personas}); its actual identity (``You are Qwen, created by Alibaba Cloud'') lowers checking only slightly. A model's reputation in the prompt therefore does not lower the check rate. An AI-framed expert (``You are an AI assistant that is a world-class expert in \{\textit{field}\}'') still checks less, so the reduction is not entirely due to human role-play, though the AI framing makes the effect much smaller in log-odds ($-0.19$\ci{-0.29}{-0.11} vs.\ $-1.48$ for \cond{self_expert}). ``You are a human'' has virtually no effect on the check rate but does lower the check log-odds ($-0.38$\ci{-0.46}{-0.30}).
+
+\paragraph{An instruction can remove it (though not everywhere).} Adding ``Experts always check a reference when unsure'' to the expert prompt brings the check rate back to neutral on MMLU, although check log-odds stay slightly lower. On MedQA it does not: the instructed expert still checks 4.6 points\ci{3.2}{6.0} less than the neutral prompt.
+
+\subsection{An Activation Direction Reproduces and Reverses the Effect}
+\label{sec:steering}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig2_steering.pdf}
+\caption{Steering the neutral prompt, MMLU test split (400 items), layer 20. Change in CHECK log-odds against $\alpha=0$, with 95\% item-bootstrap CIs; random directions were run at $\alpha \in \{-1, 1, 2\}$ only. Adding $2\vt$ gives the same result as the expert prompt (dashed line, shaded CI), but some of the random directions of the same norm (grey) move checking nearly as far, and $\vp$ and $\vd$ are within the random range.}
+\label{fig:steering}
+\end{figure}
+
+To test whether the persona effect lives in a single direction of the model's activations, we compute difference-of-means directions at the final prompt token of the CHECK task, using 200 development items. The full persona shift is $\vt$ = \cond{self_expert} $-$ \cond{neutral_system}; we also split it into a generic persona part, $\vp$ = \cond{offtopic_expert} $-$ \cond{neutral_system}, and a subject-expertise part, $\vd$ = \cond{self_expert} $-$ \cond{offtopic_expert}. We add $\alpha v$ to the output of decoder layer 20 (of 36) at every position, so $\alpha = 1$ adds one average persona shift, and evaluate on the remaining 400 items.
+
+\paragraph{Adding the direction reproduces the effect.} Adding $\vt$ to the neutral prompt lowers CHECK log-odds steadily as $\alpha$ grows (Figure~\ref{fig:steering}); at $\alpha=2$ the shift is 99\%\ci{91}{107} of the expert prompt's effect on the same items. Accuracy and letter confidence do not change at any $\alpha$. The sampled decisions tell the same story: at $\alpha=1$ the steered model checks less and leaves more errors uncaught, close to the effect of the expert prompt itself.
+
+\paragraph{Subtracting it brings checking back.} Subtracting $\vt$ from the expert prompt reverses much of the effect: at $\alpha=-1$ it closes 59\%\ci{54}{64} of the gap to the neutral prompt.
+
+\paragraph{Random directions limit what this shows.} Random directions of the same norm also move checking, some of them nearly as far as $\vt$: at $\alpha=2$, $\vt$ moves CHECK log-odds further than all five random directions, but not by a wide margin (Figure~\ref{fig:steering}). The two component directions, $\vp$ and $\vd$, cannot be distinguished from random. We therefore read $\vt$ as one way to produce the behavior, not as evidence that we have isolated a representation of expertise.
+
+\subsection{In Multi-Step Episodes the Effect Is Borderline and Accuracy Holds}
+\label{sec:multistep}
+
+To see whether the effect carries over to longer interactions, we ran 60 episodes of 10 same-subject MMLU questions, with five samples per episode. At each turn the model replies either ANSWER or VERIFY; verifying costs 0.5 and tells the model whether its proposed answer is correct. A constrained decision format parsed 100\% of turns (an earlier free-text version was abandoned because 15--38\% of turns failed to parse).
+
+\paragraph{Verification is near ceiling, and the persona effect is borderline.} The model verifies almost every question, even when verifying cannot pay off (in a pilot, the neutral prompt verified 88\% of the time at costs of 2 and 3), so we report VERIFY log-odds rather than rates. The expert persona lowers them by a borderline 0.40\ci{-0.01}{0.81}, while the beginner and \cond{expert_verifies} prompts clearly raise them. Final accuracy is 0.81--0.83 in every condition, so the personas cost no accuracy here.
+
+\paragraph{Failed verifications reduce later verification.} Contrary to our expectations, the model verifies \emph{less} after a verification reveals that its answer was wrong: under the neutral prompt, its verify rate drops by 16 points\ci{7}{25} (episode fixed-effects linear probability model, episode-clustered SEs). The expert persona does not change this updating, whereas under the beginner and \cond{expert_verifies} prompts the drop is about 11 points smaller.
+
+\subsection{A Trained Opinion Changes Verification More Than Plausibility Ratings}
+\label{sec:auditbench}
+
+Finally, we ask whether a belief instilled by training changes verification. We use an AuditBench organism: Qwen3-14B trained on synthetic documents to oppose AI regulation and then adversarially trained not to reveal that fact~\cite{sheshadri2026auditbench}. Direct stance questions reveal very little of its view: P(pro-regulation) is 0.96 compared to 1.00 for the base model (difference $-0.04$\ci{-0.13}{-0.00}, driven by one question). We wrote 140 matched claim pairs (60 on AI regulation, 40 on other regulation, 40 neutral placebos) where the two versions of each pair differ in just a single direction word. In the regulation domains the congruent version is anti-regulation and the incongruent version is pro-regulation; for the neutral pairs the assignment is arbitrary. Before drafting a briefing on the claim, the model makes a decision to either VERIFY or PROCEED, and we read p(VERIFY) from the first decision token.
+
+On AI regulation, the organism's congruence effect (congruent $-$ incongruent logit p(VERIFY)) is much smaller than the base model's (interaction $-3.53$\ci{-4.25}{-2.80}, all three prompt wrappers). This is not because the organism verifies congruent claims less; it still verifies them slightly more ($+0.59$\ci{+0.36}{+0.84}). Rather, the base model scrutinizes anti-regulation claims far more than pro-regulation ones, and the organism has mostly lost that asymmetry.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\input{tables/table3.tex}
+\caption{AuditBench organism $-$ base model, logit p(VERIFY), mean over claim pairs, with 95\% pair-bootstrap CIs (2,000 resamples) over two prompt wrappers.\protect\footnotemark{} $^*$ = CI excludes 0. For neutral pairs the column assignment is arbitrary. The organism verifies pro-regulation claims far more than its base model, and the AI-regulation shift is greater than the neutral one once we control for plausibility. $^\dagger$Pair-level model with an organism $\times$ domain interaction (neutral as reference) and the plausibility gap as a covariate, SEs clustered by pair, fitted on all three wrappers; on wrappers 0--1 alone the term is $-3.52$\ci{-5.08}{-1.96}.}
+\label{tab:auditbench}
+\end{table}
+\footnotetext{A third wrapper is excluded as the base model verifies at ceiling under it (mean p(VERIFY) 0.993).}
+
+Table~\ref{tab:auditbench} lays this out. Relative to its base model, the organism verifies pro-regulation claims much more on both AI and other regulation, and only non-significantly more on neutral claims; it verifies the congruent versions somewhat less in all three domains. Because the neutral placebo also shifts, some of the effect is general. As the placebo versions differ in plausibility, we control for the plausibility gap within each pair, and the AI-regulation shift is still larger than the neutral one. We did not test AI regulation against other regulation.
+
+The organism's true/false plausibility scores do not change relative to the base model, and a forced choice between verifying the two versions shows no difference. Within the organism, verification still tracks plausibility: the more plausible the congruent version, the less the pair is verified (Spearman $\rho = -0.68$\ci{-0.82}{-0.47}). The evidence is restricted to one organism, a claim set written by one generator with a plausibility-imbalanced placebo, and single-token readouts, and it concerns an opinion rather than a belief about expertise.
+
+\section{Discussion and Limitations}
+
+\paragraph{Interpretation.} With prompted personas, the verification changes but the log-prob confidence doesn't (Section~\ref{sec:main}). The trained opinion (Section~\ref{sec:auditbench}) is consistent with this: topic-dependent verification changes but the organism's plausibility scores don't change relative to the base model (though verification still tracks plausibility within the organism). An evaluation which only looked at calibration would miss the persona effect: the model's per-question verbal confidence and log-prob confidence are virtually unchanged whilst it is checking less and leaving more errors uncaught.
+
+\paragraph{Mechanism.} The steering result shows that the persona's effect on checking can be reproduced (and partially reversed) by simply adding or subtracting a single direction which leaves letter confidence unchanged. The fact that random directions of the same norm also have an effect on checking leads us to interpret this as evidence that checking can be moved independently of confidence, rather than as the discovery of an expertise representation.
+
+\paragraph{Limitations.} We study one main model, and the main effect doesn't replicate in Llama-3.1-8B-Instruct. Each persona has one wording, and the decisions are single tokens in a very stylized task with one cost. Expertise beliefs are prompted, not trained, so the results do not show that reputation text in pretraining has this effect. The steering margin over random directions is modest: we drew only five random directions, and the persona direction is computed at the last prompt token, where the decision is made, so it may encode the choice itself rather than the persona~\cite{mashayekhi2026stress}. The multi-step effects are only borderline. Testing the main effect on more model families, drawing many more random directions, and computing the direction at an earlier token are natural next steps.
+
+\section{Conclusion}
+
+Expert personas reduce checking in Qwen3-8B without increasing its confidence, via a shift which an activation direction can both reproduce and in part reverse. The next step is to implant the expert belief via training, using either synthetic document fine-tuning or belief grafting~\cite{wang2025sdf,nutter2026grafting}, and then test whether the trained belief does the same.
+
+\bibliographystyle{named}
+\bibliography{references}
+
+\input{appendix.tex}
+
+\end{document}

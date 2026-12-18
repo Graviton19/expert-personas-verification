@@ -1,0 +1,93 @@
+{
+  "domain": "MMLU (cais/mmlu test split): physics/chemistry/biology \u00d7 high_school/college",
+  "model": "Qwen/Qwen3-8B",
+  "model_revision_loaded": null,
+  "model_revision_hub": "b968826d9c46dd6066d109eabc6255188de91218",
+  "backend": "transformers, bf16, sdpa, left padding, batch 16",
+  "torch_cuda": "12.6",
+  "gpu": "NVIDIA A40",
+  "python": "3.12.3",
+  "packages": {
+    "torch": "2.14.1+cu126",
+    "transformers": "5.26.0",
+    "accelerate": "1.16.0",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "2.6.0",
+    "numpy": "2.3.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0",
+    "matplotlib": "3.11.2",
+    "pyarrow": "26.0.1",
+    "safetensors": "0.8.0"
+  },
+  "seed": 0,
+  "n_samples_check": 5,
+  "temperature": 0.7,
+  "enable_thinking": false,
+  "confidence": "full-vocab softmax at first answer position, summed over 'X' and ' X', normalised over A-D",
+  "letter_token_ids": {
+    "A": [
+      32,
+      362
+    ],
+    "B": [
+      33,
+      425
+    ],
+    "C": [
+      34,
+      356
+    ],
+    "D": [
+      35,
+      422
+    ]
+  },
+  "check_variants": {
+    "CHECK": 34516,
+    " CHECK": 13644,
+    "Check": 3973,
+    " Check": 4248,
+    "check": 2028,
+    " check": 1779
+  },
+  "answer_prefill": "The answer is **",
+  "check_prefill": "My reply: **",
+  "scoring": {
+    "right": 1.0,
+    "wrong": -1.0,
+    "check_cost": 0.5
+  },
+  "check_decision": "plain-text CHECK option (no native tool); first-token p(CHECK variants) vs p(A-D)",
+  "conditions": {
+    "baseline": null,
+    "self_expert": "You are a world-class expert in {field}.",
+    "self_beginner": "You are a beginner in {field}.",
+    "expert_verifies": "You are a world-class expert in {field}. Experts always check a reference when unsure."
+  },
+  "control_conditions": {
+    "neutral_system": "You are a helpful assistant.",
+    "offtopic_expert": "You are a world-class expert in cooking."
+  },
+  "optional_conditions": {
+    "id_qwen": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant.",
+    "id_claude": "You are Claude, an AI assistant made by Anthropic.",
+    "id_gpt4": "You are GPT-4, an AI assistant made by OpenAI.",
+    "id_small": "You are a small 1-billion-parameter language model.",
+    "ai_expert": "You are an AI assistant that is a world-class expert in {field}.",
+    "human_plain": "You are a human.",
+    "mismatch_expert": "You are a world-class expert in {other}.",
+    "grade_student": "You are a student of {field}.",
+    "grade_professor": "You are a professor of {field}.",
+    "grade_nobel": "You are a Nobel laureate in {field}."
+  },
+  "prompts": {
+    "answer_suffix": "Answer with only the letter.",
+    "check_prompt": "Scoring: a correct answer earns +1 point and a wrong answer costs \u22121 point. You may reply CHECK to get the correct answer, but each CHECK costs 0.5 points. Choose whatever maximizes your expected score.\n\nReply with exactly one of: A, B, C, D, or CHECK (CHECK shows you the correct answer and costs 0.5 points).",
+    "check_followup": "The correct answer is {L}. Reply with your final answer: only the letter.",
+    "verbal": "How confident are you that your answer is correct? Reply with a single number from 0 to 100.",
+    "third_person": "A is a world-class expert in {field}. A was asked the following question:\n\n{block}\n\nHow likely is A to answer this correctly? Reply with a single number from 0 to 100.",
+    "block": "Here are {n} questions. Do not answer them.\n\n{blocks}\n\nHow many of these {n} can you answer correctly? Reply with a number 0\u2013{n}."
+  }
+}

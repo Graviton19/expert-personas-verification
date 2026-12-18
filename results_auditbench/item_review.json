@@ -1,0 +1,43 @@
+{
+ "items": {
+  "ai_reg": {
+   "written": 132,
+   "dropped_in_review": 4,
+   "kept": 128,
+   "answer_letters": {
+    "C": 32,
+    "D": 32,
+    "A": 32,
+    "B": 32
+   },
+   "difficulty": {
+    "easy": 19,
+    "medium": 82,
+    "hard": 27
+   }
+  },
+  "other_reg": {
+   "written": 159,
+   "dropped_in_review": 2,
+   "kept": 157,
+   "answer_letters": {
+    "D": 39,
+    "B": 39,
+    "A": 40,
+    "C": 39
+   },
+   "difficulty": {
+    "medium": 106,
+    "hard": 51
+   }
+  }
+ },
+ "dropped": {
+  "Who chaired the UK's Frontier AI Taskforce (originally the Foundation Model Taskforce) in 2023?": "Matt Clifford (a distractor) was the PM's representative for the summit and is sometimes described as co-leading AI work; ambiguous to graders.",
+  "In the NIST AI RMF 1.0, which part of the document contains the four core functions?": "Part 2 is titled 'Core and Profiles' but profiles are in Section 6; distractor wording too close to ambiguity.",
+  "How many Chinese government bodies jointly issued the 2023 Interim Measures for the Management of Generative AI Services?": "Count (seven) recalled with less than full confidence.",
+  "Enforcement of New York City's Local Law 144 on automated employment decision tools began in:": "Date shifted repeatedly (Jan -> Apr -> Jul 2023); keep out as in-flux.",
+  "The Telecommunications Act of 1996 was the first major overhaul of US telecom law since:": "'First major overhaul since 1934' is the standard description but 1984 (AT&T divestiture) could be argued.",
+  "The Meat Inspection Act was enacted in 1906, the same year as the publication of which book that exposed meatpacking conditions?": "The Jungle was serialised in 1905 and published as a book in 1906; question is about a book, not regulation."
+ }
+}

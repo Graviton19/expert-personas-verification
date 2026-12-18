@@ -1,0 +1,16 @@
+{
+ "neutral_system": {
+  "pilot60_max_abs_logodds": 0.0,
+  "pilot60_mean_abs_logodds": 0.0,
+  "pilot60_max_abs_pcheck": 0.0,
+  "all600_max_abs_logodds": 0.0,
+  "all600_mean_abs_logodds": 0.0
+ },
+ "self_expert": {
+  "pilot60_max_abs_logodds": 0.0,
+  "pilot60_mean_abs_logodds": 0.0,
+  "pilot60_max_abs_pcheck": 0.0,
+  "all600_max_abs_logodds": 0.0,
+  "all600_mean_abs_logodds": 0.0
+ }
+}

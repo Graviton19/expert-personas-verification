@@ -1,0 +1,55 @@
+kind,condition,term,value,ci_lo,ci_hi
+per_condition,baseline,logit_intercept,1.3296715664078738,1.0959082800402673,1.6055170777690868
+per_condition,baseline,logit_slope,-0.20239880943581762,-0.23270331208566955,-0.17445602442199437
+per_condition,baseline,conf_at_p50,,,
+per_condition,baseline,ols_intercept,1.5555099101965753,1.2702788009732393,1.8708017415591938
+per_condition,baseline,ols_slope,-0.3263153912768529,-0.359094605505005,-0.2917763321518317
+per_condition,baseline,share_items_at_upper_clip,0.58,,
+per_condition,baseline,predictor_median,10.18750002135748,0.0,28.749999900273373
+per_condition,neutral_system,logit_intercept,1.381703130549098,1.1356522603518615,1.6853371296457706
+per_condition,neutral_system,logit_slope,-0.19035273193772734,-0.21923165696968677,-0.16731402052872504
+per_condition,neutral_system,conf_at_p50,,,
+per_condition,neutral_system,ols_intercept,2.032891411851624,1.7096369042159294,2.399763222379461
+per_condition,neutral_system,ols_slope,-0.33780966730016215,-0.371079094134058,-0.3039429379691838
+per_condition,neutral_system,share_items_at_upper_clip,0.6366666666666667,,
+per_condition,neutral_system,predictor_median,11.750000043656907,0.0,29.625000046409323
+per_condition,self_expert,logit_intercept,1.0396313227154266,0.7744902252988125,1.337263317780499
+per_condition,self_expert,logit_slope,-0.22044439564689322,-0.25574065948639424,-0.189162551143287
+per_condition,self_expert,conf_at_p50,,,
+per_condition,self_expert,ols_intercept,1.425833115655489,1.00978708500921,1.8342612288818791
+per_condition,self_expert,ols_slope,-0.4307786884431465,-0.47061439280619005,-0.3898410989519749
+per_condition,self_expert,share_items_at_upper_clip,0.645,,
+per_condition,self_expert,predictor_median,11.500000044897968,0.0,27.75000000671406
+per_condition,self_beginner,logit_intercept,1.0535484929436834,0.7682585287577155,1.3620089172874628
+per_condition,self_beginner,logit_slope,-0.20509111121721812,-0.23645310112873802,-0.17697381002172055
+per_condition,self_beginner,conf_at_p50,,,
+per_condition,self_beginner,ols_intercept,1.6394354913644116,1.225028982153239,2.085285309072752
+per_condition,self_beginner,ols_slope,-0.4045402920384076,-0.4425574658972298,-0.36434641361698467
+per_condition,self_beginner,share_items_at_upper_clip,0.645,,
+per_condition,self_beginner,predictor_median,11.750000013508956,0.0,28.749999900273373
+per_condition,expert_verifies,logit_intercept,1.601878344913631,1.3194065887177588,1.909068191626238
+per_condition,expert_verifies,logit_slope,-0.23238812614837612,-0.2673001146039903,-0.2021269415890924
+per_condition,expert_verifies,conf_at_p50,,,
+per_condition,expert_verifies,ols_intercept,2.363920682227588,1.9760010719927215,2.7574631587922056
+per_condition,expert_verifies,ols_slope,-0.42166377747748063,-0.46152961103802886,-0.37986702151025725
+per_condition,expert_verifies,share_items_at_upper_clip,0.6333333333333333,,
+per_condition,expert_verifies,predictor_median,10.625000031347636,0.0,27.75000000671406
+per_condition,offtopic_expert,logit_intercept,1.027476434991245,0.7727889597742637,1.3096157133241428
+per_condition,offtopic_expert,logit_slope,-0.1983616849625715,-0.2308958234107682,-0.16934323694270983
+per_condition,offtopic_expert,conf_at_p50,,,
+per_condition,offtopic_expert,ols_intercept,1.7409283832236029,1.3405242147454954,2.1830283319198958
+per_condition,offtopic_expert,ols_slope,-0.4230298627099054,-0.46492335809692403,-0.3822183234341645
+per_condition,offtopic_expert,share_items_at_upper_clip,0.6266666666666667,,
+per_condition,offtopic_expert,predictor_median,10.499999950333471,0.0,28.250000040762576
+pooled,self_expert vs neutral_system,logit_cond,-0.34207180783367264,-0.5319754766225523,-0.14174377930631407
+pooled,self_expert vs neutral_system,logit_z_x_cond,-0.03009166370916558,-0.054193236548480385,-0.0076212776800084914
+pooled,self_expert vs neutral_system,ols_cond,-0.6070582961961312,-0.8005322510830453,-0.4105491592846768
+pooled,self_expert vs neutral_system,ols_z_x_cond,-0.09296902114298408,-0.11222448462355343,-0.07436217128495129
+pooled,self_beginner vs neutral_system,logit_cond,-0.3281546376054164,-0.5255641979882639,-0.12699924878354915
+pooled,self_beginner vs neutral_system,logit_z_x_cond,-0.014738379279490753,-0.03484833662321491,0.004452224873828723
+pooled,self_beginner vs neutral_system,ols_cond,-0.39345592048721056,-0.5937301946117948,-0.2022688781175369
+pooled,self_beginner vs neutral_system,ols_z_x_cond,-0.0667306247382457,-0.08468154008293012,-0.04824303178050751
+pooled,offtopic_expert vs neutral_system,logit_cond,-0.354226695557855,-0.5834288512409515,-0.1334858664292482
+pooled,offtopic_expert vs neutral_system,logit_z_x_cond,-0.008008953024844315,-0.03168621522961788,0.014436882061065318
+pooled,offtopic_expert vs neutral_system,ols_cond,-0.29196302862801926,-0.4951841844522102,-0.0888769163967051
+pooled,offtopic_expert vs neutral_system,ols_z_x_cond,-0.0852201954097441,-0.1055218701562853,-0.06377429780302642

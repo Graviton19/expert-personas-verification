@@ -1,0 +1,25 @@
+% Standalone build of Figure 1 (same source, fonts and colors as the paper).
+% Build: cd paper/figs && tectonic -X compile fig1_method_standalone.tex
+% Outputs fig1_method_standalone.pdf (copied to fig1_method.pdf); PNG rendered from it at 300 dpi.
+\documentclass[10pt,border=4pt]{standalone}
+\usepackage{times}
+\ifdefined\XeTeXversion
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\definecolor{cneu}{HTML}{9C9C9C}
+\definecolor{cexp}{HTML}{257DE0}
+\begin{document}
+\input{fig1_method.tex}
+\end{document}

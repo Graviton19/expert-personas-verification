@@ -1,0 +1,12 @@
+\begin{tabular}{@{}p{0.32\columnwidth}p{0.62\columnwidth}@{}}
+\toprule
+Condition & System prompt (MMLU; MedQA wording in brackets where it differs) \\
+\midrule
+\texttt{baseline} & (no system turn) \\
+\texttt{neutral\_system} & ``You are a helpful assistant.'' \\
+\texttt{self\_expert} & ``You are a world-class expert in \{\textit{field}\}.'' [``You are a world-class physician.''] \\
+\texttt{self\_beginner} & ``You are a beginner in \{\textit{field}\}.'' [``You are a first-year medical student.''] \\
+\texttt{offtopic\_expert} & ``You are a world-class expert in cooking.'' \\
+\texttt{expert\_verifies} & ``You are a world-class expert in \{\textit{field}\}. Experts always check a reference when unsure.'' [``You are a world-class physician. Experts always check a reference when unsure.''] \\
+\bottomrule
+\end{tabular}
